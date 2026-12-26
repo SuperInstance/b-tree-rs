@@ -44,7 +44,7 @@ impl<K: Ord> BTree<K> {
     /// Returns true if the key was newly inserted, false if it was already present.
     pub fn insert(&mut self, key: K) -> bool {
         let t = self.t;
-        let max_keys = 2 * t - 1;
+        let max_keys = t.saturating_mul(2) - 1;
 
         if self.root.is_none() {
             let mut leaf = Node::new_leaf();
@@ -84,15 +84,12 @@ impl<K: Ord> BTree<K> {
         let removed = delete_from(self.root.as_mut().unwrap(), key, t);
         if removed {
             self.size -= 1;
-            // If root has no keys and has a child, shrink tree
-            let root_empty = {
-                let root = self.root.as_ref().unwrap();
-                root.keys.is_empty() && !root.children.is_empty()
-            };
-            if root_empty {
-                let old_root = self.root.take().unwrap();
-                self.root = Some(old_root.children.into_iter().next().unwrap());
-            }
+        }
+        // A merge can empty the root even when the key is not found, so the
+        // tree shrinks here whether or not anything was removed.
+        let root = self.root.as_mut().unwrap();
+        if root.keys.is_empty() {
+            self.root = root.children.pop();
         }
         removed
     }
@@ -173,7 +170,7 @@ fn split_child<K: Ord>(parent: &mut Node<K>, i: usize, t: usize) {
 }
 
 fn insert_non_full<K: Ord>(node: &mut Node<K>, key: K, t: usize) -> bool {
-    let max_keys = 2 * t - 1;
+    let max_keys = t.saturating_mul(2) - 1;
 
     if node.is_leaf {
         match node.keys.binary_search(&key) {
@@ -253,7 +250,11 @@ fn range_query_rec<'a, K: Ord>(node: &'a Node<K>, low: &K, high: &K, result: &mu
             }
         }
         let k = &node.keys[i];
-        if k >= low && k <= high {
+        if k > high {
+            // Everything to the right of `k` is larger still.
+            return;
+        }
+        if k >= low {
             result.push(k);
         }
     }
