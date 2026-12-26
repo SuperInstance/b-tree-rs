@@ -136,7 +136,10 @@ fn lesson_4_delete() {
     for v in 1..=15_i32 {
         bt.insert(v);
     }
-    println!("  Inserted 1..=15: inorder={:?}", bt.inorder().into_iter().copied().collect::<Vec<_>>());
+    println!(
+        "  Inserted 1..=15: inorder={:?}",
+        bt.inorder().into_iter().copied().collect::<Vec<_>>()
+    );
 
     // Delete leaf key
     assert!(bt.delete(&1));
@@ -225,8 +228,8 @@ fn lesson_6_minimum_degree() {
 
     let n = 100;
 
-    let mut bt2 = BTree::new(2);  // max 3 keys per node
-    let mut bt5 = BTree::new(5);  // max 9 keys per node
+    let mut bt2 = BTree::new(2); // max 3 keys per node
+    let mut bt5 = BTree::new(5); // max 9 keys per node
     let mut bt10 = BTree::new(10); // max 19 keys per node
 
     for v in 1..=n {
@@ -242,9 +245,18 @@ fn lesson_6_minimum_degree() {
 
     // All produce the same sorted output
     let sorted: Vec<i32> = (1..=n).collect();
-    assert_eq!(bt2.inorder().into_iter().copied().collect::<Vec<_>>(), sorted);
-    assert_eq!(bt5.inorder().into_iter().copied().collect::<Vec<_>>(), sorted);
-    assert_eq!(bt10.inorder().into_iter().copied().collect::<Vec<_>>(), sorted);
+    assert_eq!(
+        bt2.inorder().into_iter().copied().collect::<Vec<_>>(),
+        sorted
+    );
+    assert_eq!(
+        bt5.inorder().into_iter().copied().collect::<Vec<_>>(),
+        sorted
+    );
+    assert_eq!(
+        bt10.inorder().into_iter().copied().collect::<Vec<_>>(),
+        sorted
+    );
 
     // Higher t → shorter tree
     assert!(bt10.height() <= bt5.height());
@@ -291,7 +303,11 @@ fn lesson_7_height_and_stress() {
     for v in 1..=(n / 2) {
         assert!(bt.delete(&v));
     }
-    println!("  After deleting first half: size={}, height={}", bt.len(), bt.height());
+    println!(
+        "  After deleting first half: size={}, height={}",
+        bt.len(),
+        bt.height()
+    );
     assert_eq!(bt.len(), (n / 2) as usize);
 
     // Remaining keys are exactly 5001..=10000
