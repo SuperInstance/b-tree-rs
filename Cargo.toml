@@ -2,7 +2,7 @@
 rust-version = "1.70"
 readme = "README.md"
 name = "b-tree-rs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 description = "B-tree of order t with node splitting, deletion via merge/borrow, search, and range queries"
 license = "MIT"

@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 /// A node in the B-tree.
 struct Node<K: Ord> {
     keys: Vec<K>,
